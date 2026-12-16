@@ -1,73 +1,129 @@
-main {
-    --board-size: min(92vw, calc(100svh - 300px), 720px);
+.game {
+    --board-size: min(calc(92vw - 90px), calc(100svh - 330px), 720px);
     --label-size: 28px;
-    margin: 0 auto;
+    --space: 12px;
+
+    --jungle: #2f7d4a;
+    --jungle-leaf: #44985a;
+    --jungle-shade: #215c37;
+    --wood: #9a5b2b;
+    --wood-light: #b8763c;
+    --wood-dark: #5c3113;
+    --cream: #fff4d2;
+    --ink: #43240f;
+    --sand: #f4d999;
+    --leaf: #6faa47;
+    --banana: #ffd93d;
+    --mango: #ff7a1a;
+
+    display: inline-block;
+    vertical-align: top;
+    box-sizing: content-box;
+    width: calc(var(--board-size) + 2 * var(--label-size) + 2 * var(--space));
+    font-family: ui-rounded, "Comic Sans MS", "Comic Neue", "Chalkboard SE", var(--sans);
+    /* leaves: two-cornered rounded shapes built from crossing gradients */
+    background: linear-gradient(45deg, var(--jungle-leaf), var(--jungle-shade));
+    border: 4px solid var(--wood-dark);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+    .game {
+        --jungle: #163d28;
+        --jungle-leaf: #20543a;
+        --jungle-shade: #0d2b1b;
+    }
+}
+
+main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding-bottom: 24px;
+    gap: var(--space);
+    padding: var(--space);
 }
 
 .app-header {
-    padding: 8px 0 16px 0;
-    border-bottom: 1px solid var(--border);
+    margin: var(--space) var(--space) 0;
+    padding: 10px 16px;
+    text-align: left;
+    border: 3px solid var(--wood-dark);
+    border-radius: 16px;
+    background: repeating-linear-gradient(var(--wood-light) 0 13px, var(--wood));
+    box-shadow: 0 5px 0 var(--wood-dark);
 }
 
 .app-header h1 {
-    margin: 12px 0 0;
-}
-
-.app-header p {
-    margin-bottom: 12px;
-    font-size: 14px;
+    margin: 0;
+    font-family: inherit;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--cream);
+    text-shadow: 0 3px 0 var(--wood-dark);
 }
 
 .player-info {
     box-sizing: border-box;
-    width: calc(var(--board-size) + 2 * var(--label-size));
+    width: 100%;
+    min-height: 60px;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 12px;
-    border: 2px solid var(--border);
-    border-radius: 8px;
+    padding: 8px 14px;
     text-align: left;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    color: var(--cream);
+    background: rgba(0, 0, 0, 0.3);
 }
 
-.player-info--active {
-    border-color: var(--accent);
-    background: var(--accent-bg);
-    box-shadow: var(--shadow);
+.player-info--active,
+.player-info--winner {
+    color: var(--ink);
+    background: var(--banana);
+    border-color: var(--mango);
+    box-shadow: 0 5px 0 var(--wood-dark);
+}
+
+/* pointer in front of the player on turn */
+.player-info--active::before {
+    content: "";
+    border-block: 10px solid transparent;
+    border-left: 16px solid var(--mango);
 }
 
 .player-info__name {
     margin: 0;
+    font-family: inherit;
     font-size: 20px;
+    font-weight: 800;
+    color: inherit;
 }
 
 .player-info__swatch {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 2px solid var(--text-h);
+    border: 3px solid currentColor;
 }
 
-.player-info__swatch--white { background: #fff; }
-.player-info__swatch--black { background: #111; }
+.player-info__swatch--white { background: #fff4d2; }
+.player-info__swatch--black { background: #6b3514; }
 
 .player-info__badge {
-    padding: 2px 10px;
+    padding: 2px 12px;
     border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 800;
     color: #fff;
-    background: var(--accent);
-    line-height: 1.4;
+    background: #b84a00;
+    line-height: 1.6;
 }
 
 .player-info__badge--check {
-    background: #d33;
+    background: #c51f1f;
 }
 
 .player-info__taken {
@@ -75,7 +131,12 @@ main {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    min-height: 28px;
+}
+
+.player-info__taken:not(:empty) {
+    padding: 0 4px 0 10px;
+    border-radius: 14px;
+    background: var(--cream);
 }
 
 .player-info__piece {
@@ -88,10 +149,13 @@ main {
     display: grid;
     grid-template-columns: var(--label-size) var(--board-size) var(--label-size);
     grid-template-rows: var(--label-size) var(--board-size) var(--label-size);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-h);
-    box-shadow: var(--shadow);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--cream);
+    background: var(--wood);
+    border-radius: 20px;
+    box-shadow: 0 0 0 3px var(--wood-dark), 0 8px 0 3px var(--wood-dark);
+    margin-bottom: 8px;
 }
 
 .board-frame__files {
@@ -117,24 +181,35 @@ main {
 .chess-board {
     grid-column: 2;
     grid-row: 2;
+    box-sizing: border-box;
     width: var(--board-size);
     height: var(--board-size);
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(8, 1fr);
-    gap: 0;
-    background:
-        repeating-conic-gradient(#b58863 0 25%, #f0d9b5 0 50%) 0 0 / 25% 25%;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--wood-dark);
 }
 
 .chess-board__square {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 600;
+    /* border-radius: 22%; */
     user-select: none;
     cursor: pointer;
 }
+
+/* two classes so these win over the `background` shorthand of the piece classes */
+.chess-board .chess-board__square {
+    background-size: 92%;
+}
+
+.chess-board .chess-board__square--light { background-color: var(--sand); }
+.chess-board .chess-board__square--dark { background-color: var(--leaf); }
 
 .promotion {
     grid-column: 2;
@@ -143,32 +218,33 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.45);
+    border-radius: 12px;
+    background: rgba(13, 43, 27, 0.65);
 }
 
 .promotion__choices {
     display: flex;
     gap: 8px;
     padding: 12px;
-    border-radius: 8px;
-    background: var(--bg);
-    box-shadow: var(--shadow);
+    border: 4px solid var(--wood-dark);
+    border-radius: 20px;
+    background: var(--wood);
 }
 
 /* two classes so the colors win over the `background` shorthand of the piece classes */
 .promotion .promotion__choice {
     width: calc(var(--board-size) / 6);
     aspect-ratio: 1;
-    border: 2px solid var(--border);
-    border-radius: 6px;
-    background-color: #b58863;
+    border: 3px solid var(--wood-dark);
+    border-radius: 22%;
+    background-color: var(--sand);
     cursor: pointer;
 }
 
 .promotion .promotion__choice:hover,
 .promotion .promotion__choice:focus-visible {
-    border-color: var(--accent);
-    background-color: #f0d9b5;
+    border-color: var(--mango);
+    background-color: var(--banana);
 }
 
 /* This is not the way to do it because it will have to be animated via FLIP */
@@ -256,10 +332,27 @@ main {
     background-repeat: no-repeat;
 }
 
-.chess-board__square.back-red {
-    background-color: rgba(220, 50, 50, 0.55);
+/* selected piece */
+.chess-board .chess-board__square.back-red {
+    background-color: var(--banana);
+    box-shadow: inset 0 0 0 4px var(--mango);
 }
 
-.chess-board__square.back-green {
-    background-color: rgba(60, 170, 80, 0.55);
+/* move target on an empty square */
+.chess-board__square.back-green::after {
+    content: "";
+    width: 32%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--mango);
+    border: 2px solid var(--wood-dark);
+}
+
+/* capture target: a ring instead of the dot */
+.chess-board__square.back-green:is([class*=" white-"], [class*=" black-"]) {
+    box-shadow: inset 0 0 0 5px var(--mango);
+}
+
+.chess-board__square.back-green:is([class*=" white-"], [class*=" black-"])::after {
+    content: none;
 }

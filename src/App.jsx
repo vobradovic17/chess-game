@@ -3,7 +3,7 @@ import PlayerInfo from './components/PlayerInfo.jsx';
 
 export default function App() {
   return (
-    <>
+    <div className="game">
       <header className="app-header">
         <h1>Chess game</h1>
       </header>
@@ -12,6 +12,6 @@ export default function App() {
         <ChessBoard></ChessBoard>
         <PlayerInfo color="white" />
       </main>
-    </>
+    </div>
   );
 }

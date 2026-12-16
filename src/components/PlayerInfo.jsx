@@ -6,18 +6,19 @@ export default function PlayerInfo({ color }) {
   const status = useSelector((state) => state.gameControls.status);
   const isOnTurn = turn === color;
   const isPlaying = status === "playing";
+  const isActive = isOnTurn && isPlaying;
   const isMated = status === "checkmate" && isOnTurn;
   const isWinner = status === "checkmate" && !isOnTurn;
 
   return (
-    <section className={`player-info ${isOnTurn ? "player-info--active" : ""}`}>
+    <section className={`player-info player-info--${color} ${isActive ? "player-info--active" : ""} ${isWinner ? "player-info--winner" : ""}`}>
       <span
         className={`player-info__swatch player-info__swatch--${color}`}
       ></span>
       <h2 className="player-info__name">
         {color === "white" ? "White" : "Black"}
       </h2>
-      {isOnTurn && isPlaying && (
+      {isActive && (
         <span className="player-info__badge">On the move</span>
       )}
       {player.underCheck && (

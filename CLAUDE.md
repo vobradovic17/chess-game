@@ -16,8 +16,9 @@ There is no test runner configured. `README.md` is the unmodified Vite template.
 Two-player, hot-seat chess in React 19 + Redux 5 (plain `createStore`, no Redux Toolkit), JavaScript only.
 
 - `src/main.jsx` wires `<Provider store>` around `App`, which renders `components/ChessBoard.jsx` (board + click handling) and `components/PlayerInfo.jsx` (read-only panel per color: turn badge, check/checkmate badge, winner and stalemate badges, captured pieces).
+- `App` also owns the header's settings button. It toggles `section.settings`, which holds `components/Notation.jsx` (move list as a White | Black table, with the side on the move marked by a highlighted empty cell). The section is absolutely positioned over `<main>` (inside `div.game__body`) so it has exactly `<main>`'s size. `<main>` stays mounted and gets `inert`, because `ChessBoard` keeps a pending promotion in local state.
 - `src/utils/index.js` exports `columns` (`A`–`H`) and `createChessBoard()`, which builds the initial 8x8 array of square objects.
-- `src/store/index.js` holds all game logic in one reducer (~1100 lines). State: `chessBoard`, `gameControls` (`turn`, `nextMove`, `lastMove`, `piecesStorage`, `status`), and `players.{white,black}` (`underCheck`, `pieceSelected`, `squareSelected`, `piecesTaken`, `enPassant`).
+- `src/store/index.js` holds all game logic in one reducer (~1100 lines). State: `chessBoard`, `gameControls` (`turn`, `nextMove`, `lastMove`, `piecesStorage`, `status`, `moves`, `pendingMove`), and `players.{white,black}` (`underCheck`, `pieceSelected`, `squareSelected`, `piecesTaken`, `enPassant`).
 
 ### Things that span files
 
@@ -32,6 +33,8 @@ Two-player, hot-seat chess in React 19 + Redux 5 (plain `createStore`, no Redux 
 - **En passant:** `players[color].enPassant` (`{ square, pawnSquare }` or `null`) describes that player's own last pawn double step. `MOVE_PIECE` writes the mover's slot on every move, while move generation and capture read only the opponent's. A value left over from an illegal move is never read.
 - **Promotion:** `ChessBoard.jsx` keeps the target square in local `promotionSquare` state, shows the piece picker, and passes `promotion` in the `MOVE_PIECE` payload. The reducer defaults to a queen.
 - **Checkmate/stalemate:** after switching turns, `END_MOVE` calls `hasLegalMove`, which tries every target through `CHECK_MOVE_AVAILABILITY`, `MOVE_PIECE` and `CHECK_OWN_CHECK` on a `structuredClone` of the state. With no legal move, `status` becomes `"checkmate"` if that player is `underCheck`, otherwise `"stalemate"`. No other draw rules are implemented.
+- **Reset:** the "Reset game" button in the settings panel first opens a confirmation (`components/ConfirmReset.jsx`, an overlay confined to `.game` so the rest of the page stays usable; `App` marks the header and `div.game__body` `inert` while it is open); only "Yes, reset" dispatches `RESET_GAME`, which returns a new `createInitialState()`. It must be a factory: the reducer assigns into `state.players` in place, so a shared `initialState` object is polluted by the first move. `App` also bumps a `gameId` used as the `key` of `ChessBoard`, which drops its local pending-promotion state.
+- **Notation:** `MOVE_PIECE` writes the move in long algebraic notation to `gameControls.pendingMove`. `END_MOVE` appends it (plus `+` or `#`) to `gameControls.moves` only for an accepted move, then clears it. `CHECK_OWN_CHECK` rejections never reach `moves`.
 
 ### Reducer conventions and gotchas
 

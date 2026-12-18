@@ -2,7 +2,9 @@ import { createStore } from "redux";
 
 import { createChessBoard, columns } from "../utils";
 
-const initialState = {
+// a factory, not a constant: the reducer assigns into `state.players` in place, so a shared
+// object would be polluted by the first move and could not be used to reset the game
+const createInitialState = () => ({
   chessBoard: createChessBoard(),
   gameControls: {
     turn: "white",
@@ -12,6 +14,10 @@ const initialState = {
     piecesStorage: null,
     // "playing" | "checkmate" | "stalemate"
     status: "playing",
+    // accepted moves in long algebraic notation, one string per half-move, white first
+    moves: [],
+    // notation of the move being played, moved into `moves` by END_MOVE if the move is legal
+    pendingMove: null,
   },
   players: {
     white: {
@@ -31,7 +37,7 @@ const initialState = {
       enPassant: null,
     },
   },
-};
+});
 
 // is the square at [arrayRow][arrayColumn] attacked by any piece of attackingPlayer?
 const isSquareAttacked = (board, arrayRow, arrayColumn, attackingPlayer) => {
@@ -139,9 +145,13 @@ const hasLegalMove = (state, player) => {
   return false;
 };
 
-const reducer = (state = initialState, action) => {
+const reducer = (state = createInitialState(), action) => {
   // action.type -> type of action. passed in from dispatch function from component
   // action.payload -> can be used to access payload data passed in from component via actions
+
+  if (action.type == "RESET_GAME") {
+    return createInitialState();
+  }
 
   const newState = { ...state };
 
@@ -530,6 +540,7 @@ const reducer = (state = initialState, action) => {
 
     // copy instead of mutating: piece objects are shared with the lastMove snapshot
     let piece = { ...oldSquare.piece, hasMoved: true };
+    const movedPiece = piece.piece;
 
     oldSquare.piece = null;
     oldSquare.isOccupied = false;
@@ -540,6 +551,8 @@ const reducer = (state = initialState, action) => {
     let newSquare = newState.chessBoard.flat().find((item) => {
       return item.square == action.payload.square.square;
     });
+
+    let isCapture = newSquare.isOccupied;
 
     if (newSquare.isOccupied) {
       newState.players[onTurn].piecesTaken = [
@@ -559,6 +572,8 @@ const reducer = (state = initialState, action) => {
         newSquare.square === enPassant.square &&
         newSquare.column !== oldSquare.column
       ) {
+        isCapture = true;
+
         const capturedSquare = newState.chessBoard
           .flat()
           .find((item) => item.square == enPassant.pawnSquare);
@@ -619,6 +634,22 @@ const reducer = (state = initialState, action) => {
       rookFrom.occupiedByPlayer = null;
       rookFrom.occupiedByFigure = null;
     }
+
+    // long algebraic notation; END_MOVE records it once the move is known to be legal
+    const isCastling =
+      movedPiece == "king" &&
+      Math.abs(
+        columns.indexOf(newSquare.column) - columns.indexOf(oldSquare.column),
+      ) == 2;
+    const pieceLetter = { knight: "N", bishop: "B", rook: "R", queen: "Q", king: "K" };
+    newState.gameControls.pendingMove = isCastling
+      ? newSquare.column == "G"
+        ? "O-O"
+        : "O-O-O"
+      : `${pieceLetter[movedPiece] ?? ""}${oldSquare.square.toLowerCase()}${isCapture ? "x" : "-"}${newSquare.square.toLowerCase()}` +
+        (piece.piece != movedPiece
+          ? `=${pieceLetter[piece.piece]}`
+          : "");
   }
 
   // logic for checking if own king in under check
@@ -1104,6 +1135,19 @@ const reducer = (state = initialState, action) => {
         ? "checkmate"
         : "stalemate";
     }
+
+    // record the accepted move, with check / checkmate suffix; the array is replaced, not pushed to
+    const suffix =
+      newState.gameControls.status == "checkmate"
+        ? "#"
+        : newState.players[nextPlayer].underCheck
+          ? "+"
+          : "";
+    newState.gameControls.moves = [
+      ...newState.gameControls.moves,
+      newState.gameControls.pendingMove + suffix,
+    ];
+    newState.gameControls.pendingMove = null;
 
     return newState;
   }

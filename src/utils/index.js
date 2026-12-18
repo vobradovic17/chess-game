@@ -42,6 +42,9 @@ export const createChessBoard = () => {
       // used for castling rights
       if (piece.piece) piece.hasMoved = false;
 
+      // stable identity (kept through moves and promotion) so the piece can be animated
+      if (piece.piece) piece.id = `${piece.color}-${piece.piece}-${columns[colIndex]}${row}`;
+
       rowArray.push({
         square: `${columns[colIndex]}${row}`,
         row: row,

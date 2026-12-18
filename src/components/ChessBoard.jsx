@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 
 import { columns } from "../utils";
+import PiecesLayer from "./PiecesLayer";
 
 const promotionPieces = ["queen", "rook", "bishop", "knight"];
 
@@ -148,12 +149,13 @@ export default function ChessBoard() {
         {chessBoard.flat().map((square) => (
           <div
             key={square.square}
-            className={`chess-board__square chess-board__square--${(square.row + columns.indexOf(square.column)) % 2 === 0 ? "light" : "dark"} ${square.piece ? `${square.piece.color.toLowerCase()}-${square.piece.piece.toLowerCase()}` : ""} ${square.isCurrentSquare ? "back-red" : ""} ${square.isTargetSquare ? "back-green" : ""}`}
+            className={`chess-board__square chess-board__square--${(square.row + columns.indexOf(square.column)) % 2 === 0 ? "light" : "dark"} ${square.piece ? "chess-board__square--occupied" : ""} ${square.isCurrentSquare ? "back-red" : ""} ${square.isTargetSquare ? "back-green" : ""}`}
             data-row={square.row}
             data-column={square.column}
             onClick={() => handleMove(square.row, square.column)}
           ></div>
         ))}
+        <PiecesLayer chessBoard={chessBoard} />
       </div>
       {promotionSquare && (
         // clicking outside the choices cancels the move

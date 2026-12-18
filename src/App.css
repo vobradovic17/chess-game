@@ -382,6 +382,8 @@ main {
     padding: 3px;
     border-radius: 12px;
     background: var(--wood-dark);
+    /* anchor for the pieces layer */
+    position: relative;
 }
 
 .chess-board__square {
@@ -392,11 +394,6 @@ main {
     /* border-radius: 22%; */
     user-select: none;
     cursor: pointer;
-}
-
-/* two classes so these win over the `background` shorthand of the piece classes */
-.chess-board .chess-board__square {
-    background-size: 92%;
 }
 
 .chess-board .chess-board__square--light { background-color: var(--sand); }
@@ -523,6 +520,53 @@ main {
     background-repeat: no-repeat;
 }
 
+/* pieces: one element each, over the squares; a move changes --col / --row and the
+   transform transition slides the piece (FLIP without manual measuring) */
+.pieces-layer {
+    --piece-duration: 250ms;
+    --tile-gap: 3px;
+    position: absolute;
+    inset: 3px; /* the board's padding */
+    pointer-events: none;
+    /* the pieces' z-index values only order the pieces among themselves; without this they
+       would compete with .settings and the confirmation overlay and paint above them */
+    isolation: isolate;
+}
+
+.pieces-layer .piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc((100% - 7 * var(--tile-gap)) / 8);
+    aspect-ratio: 1;
+    background-size: 92%;
+    z-index: 1;
+    transform: translate(
+        calc(var(--col) * (100% + var(--tile-gap))),
+        calc(var(--row) * (100% + var(--tile-gap)))
+    );
+    transition: transform var(--piece-duration) ease-in-out;
+}
+
+/* a moving piece passes over the others */
+.pieces-layer .piece--moving { z-index: 3; }
+
+/* a captured piece fades out under the piece that takes it */
+.pieces-layer .piece--leaving {
+    z-index: 0;
+    transition: none;
+    animation: piece-fade var(--piece-duration) ease-in forwards;
+}
+
+@keyframes piece-fade {
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pieces-layer .piece { transition: none; }
+    .pieces-layer .piece--leaving { display: none; }
+}
+
 /* selected piece */
 .chess-board .chess-board__square.back-red {
     background-color: var(--banana);
@@ -540,10 +584,10 @@ main {
 }
 
 /* capture target: a ring instead of the dot */
-.chess-board__square.back-green:is([class*=" white-"], [class*=" black-"]) {
+.chess-board__square.back-green.chess-board__square--occupied {
     box-shadow: inset 0 0 0 5px var(--mango);
 }
 
-.chess-board__square.back-green:is([class*=" white-"], [class*=" black-"])::after {
+.chess-board__square.back-green.chess-board__square--occupied::after {
     content: none;
 }

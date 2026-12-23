@@ -6,8 +6,7 @@ import { toFen } from "../utils/fen";
 
 const AI_COLOR = "black";
 // the server that calls OpenAI (vo17-education); override for local testing
-// const API_URL = import.meta.env.VITE_CHESS_API_URL || "https://vo17-education.work/chess";
-const API_URL = import.meta.env.VITE_CHESS_API_URL || "http://localhost:3000/chess";
+const API_URL = import.meta.env.VITE_CHESS_API_URL || "https://vo17-education.work/chess";
 // a little longer than the server's own OpenAI timeout
 const TIMEOUT_MS = 65_000;
 // lets the opponent's piece finish sliding; also means StrictMode's mount/unmount/mount

@@ -104,10 +104,10 @@ const isSquareAttacked = (board, arrayRow, arrayColumn, attackingPlayer) => {
   });
 };
 
-// does `player` have at least one legal move in `state`?
+// yields every legal move of `player` in `state`.
 // Reuses the reducer on cloned state (the reducer mutates players/gameControls
 // in place), so castling, en passant and own-check rules apply exactly as for real moves.
-const hasLegalMove = (state, player) => {
+function* legalMoves(state, player) {
   const ownSquares = state.chessBoard
     .flat()
     .filter((square) => square.occupiedByPlayer === player);
@@ -125,10 +125,10 @@ const hasLegalMove = (state, player) => {
       .flat()
       .filter((square) => square.isTargetSquare);
 
-    for (const target of targets) {
+    for (const to of targets) {
       const moved = reducer(structuredClone(withTargets), {
         type: "MOVE_PIECE",
-        payload: { player, square: target },
+        payload: { player, square: to },
       });
       const checked = reducer(moved, {
         type: "CHECK_OWN_CHECK",
@@ -136,14 +136,25 @@ const hasLegalMove = (state, player) => {
       });
 
       // CHECK_OWN_CHECK sets nextMove to false when the move leaves the own king in check
-      if (checked.gameControls.nextMove) {
-        return true;
+      if (!checked.gameControls.nextMove) continue;
+
+      const uci = `${from.square}${to.square}`.toLowerCase();
+      if (from.piece.piece === "pawn" && (to.row === 8 || to.row === 1)) {
+        const letters = { queen: "q", rook: "r", bishop: "b", knight: "n" };
+        for (const [promotion, letter] of Object.entries(letters)) {
+          yield { uci: uci + letter, from, to, promotion };
+        }
+      } else {
+        yield { uci, from, to };
       }
     }
   }
+}
 
-  return false;
-};
+export const getLegalMoves = (state, player) => [...legalMoves(state, player)];
+
+// stops at the first legal move found
+const hasLegalMove = (state, player) => !legalMoves(state, player).next().done;
 
 const reducer = (state = createInitialState(), action) => {
   // action.type -> type of action. passed in from dispatch function from component

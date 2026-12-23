@@ -1,6 +1,7 @@
 import { useSelector } from "react-redux";
 
-export default function PlayerInfo({ color }) {
+// `ai` is passed only for the side the AI plays
+export default function PlayerInfo({ color, ai }) {
   const player = useSelector((state) => state.players[color]);
   const turn = useSelector((state) => state.gameControls.turn);
   const status = useSelector((state) => state.gameControls.status);
@@ -17,9 +18,20 @@ export default function PlayerInfo({ color }) {
       ></span>
       <h2 className="player-info__name">
         {color === "white" ? "White" : "Black"}
+        {ai && " (AI)"}
       </h2>
-      {isActive && (
-        <span className="player-info__badge">On the move</span>
+      {isActive && !ai?.error && (
+        <span className="player-info__badge" role="status">
+          {ai?.thinking ? "Thinking…" : "On the move"}
+        </span>
+      )}
+      {ai?.error && (
+        <span className="player-info__error" role="alert">
+          {ai.error}
+          <button type="button" className="player-info__retry" onClick={ai.retry}>
+            Retry
+          </button>
+        </span>
       )}
       {player.underCheck && (
         <span className="player-info__badge player-info__badge--check">

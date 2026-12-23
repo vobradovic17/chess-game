@@ -29,6 +29,8 @@ export default function ChessBoard() {
   function handleMove(row, column) {
     // game is over (checkmate or stalemate)
     if (status !== "playing") return;
+    // black is played by the AI (see hooks/useAiTurn.js)
+    if (turn !== "white") return;
 
     // get clicked square from the chessboard
     const square = chessBoard.flat().find((square) => {

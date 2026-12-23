@@ -72,3 +72,9 @@ npm run build
 ```
 
 Keep changes focused and include any relevant updates to the README.
+
+## Playing against the AI
+
+You play White; Black's moves come from the OpenAI API through `https://vo17-education.work/chess` (the `vo17-education` project, which holds the API key). No key or setup is needed here.
+
+To use another server, for example a local one, set `VITE_CHESS_API_URL` in `.env.local`.

@@ -5,6 +5,7 @@ import ChessBoard from './components/ChessBoard.jsx';
 import ConfirmReset from './components/ConfirmReset.jsx';
 import Notation from './components/Notation.jsx';
 import PlayerInfo from './components/PlayerInfo.jsx';
+import useAiTurn from './hooks/useAiTurn.js';
 
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -12,6 +13,7 @@ export default function App() {
   const [gameId, setGameId] = useState(0);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const dispatch = useDispatch();
+  const ai = useAiTurn(gameId);
 
   // stable identity: ConfirmReset re-runs its effect (and refocuses) when this changes
   const closeConfirm = useCallback(() => setConfirmingReset(false), []);
@@ -42,7 +44,7 @@ export default function App() {
       <div className="game__body" inert={confirmingReset}>
         {/* stays mounted under the settings panel so a pending promotion is kept */}
         <main inert={settingsOpen}>
-          <PlayerInfo color="black" />
+          <PlayerInfo color="black" ai={ai} />
           <ChessBoard key={gameId}></ChessBoard>
           <PlayerInfo color="white" />
         </main>

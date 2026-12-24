@@ -22,7 +22,7 @@ const collectPieces = (chessBoard) => {
 
 // Draws every piece as its own element over the squares. A piece keeps its element (same
 // key) when it changes squares, so the CSS transform transition slides it to the new place.
-export default function PiecesLayer({ chessBoard }) {
+export default function PiecesLayer({ chessBoard, flipped }) {
   const pieces = useMemo(() => collectPieces(chessBoard), [chessBoard]);
   // starts as the current pieces, so nothing animates on the first render
   const previous = useRef(pieces);
@@ -72,7 +72,10 @@ export default function PiecesLayer({ chessBoard }) {
     return () => pending.forEach(clearTimeout);
   }, []);
 
-  const style = (piece) => ({ "--col": piece.col, "--row": piece.row });
+  const style = (piece) => ({
+    "--col": flipped ? 7 - piece.col : piece.col,
+    "--row": flipped ? 7 - piece.row : piece.row,
+  });
 
   return (
     <div className="pieces-layer" aria-hidden="true">

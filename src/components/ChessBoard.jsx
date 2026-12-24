@@ -24,13 +24,19 @@ export default function ChessBoard() {
     return state.gameControls.status;
   });
 
+  const playerColor = useSelector((state) => {
+    return state.appliedSettings.playerColor;
+  });
+  // the player's own pieces are always at the bottom
+  const flipped = playerColor === "black";
+
   const dispatch = useDispatch();
 
   function handleMove(row, column) {
     // game is over (checkmate or stalemate)
     if (status !== "playing") return;
-    // black is played by the AI (see hooks/useAiTurn.js)
-    if (turn !== "white") return;
+    // the other side is played by the AI (see hooks/useAiTurn.js)
+    if (turn !== playerColor) return;
 
     // get clicked square from the chessboard
     const square = chessBoard.flat().find((square) => {
@@ -138,8 +144,13 @@ export default function ChessBoard() {
     setPromotionSquare(null);
   }
 
-  const files = columns.map((column) => <span key={column}>{column}</span>);
-  const ranks = [8, 7, 6, 5, 4, 3, 2, 1].map((rank) => (
+  // reversing the flat list of squares turns the board by 180 degrees
+  const inView = (items) => (flipped ? [...items].reverse() : items);
+
+  const files = inView(columns).map((column) => (
+    <span key={column}>{column}</span>
+  ));
+  const ranks = inView([8, 7, 6, 5, 4, 3, 2, 1]).map((rank) => (
     <span key={rank}>{rank}</span>
   ));
 
@@ -148,7 +159,7 @@ export default function ChessBoard() {
       <div className="board-frame__files board-frame__files--top">{files}</div>
       <div className="board-frame__ranks board-frame__ranks--left">{ranks}</div>
       <div className="chess-board">
-        {chessBoard.flat().map((square) => (
+        {inView(chessBoard.flat()).map((square) => (
           <div
             key={square.square}
             className={`chess-board__square chess-board__square--${(square.row + columns.indexOf(square.column)) % 2 === 0 ? "light" : "dark"} ${square.piece ? "chess-board__square--occupied" : ""} ${square.isCurrentSquare ? "back-red" : ""} ${square.isTargetSquare ? "back-green" : ""}`}
@@ -157,7 +168,7 @@ export default function ChessBoard() {
             onClick={() => handleMove(square.row, square.column)}
           ></div>
         ))}
-        <PiecesLayer chessBoard={chessBoard} />
+        <PiecesLayer chessBoard={chessBoard} flipped={flipped} />
       </div>
       {promotionSquare && (
         // clicking outside the choices cancels the move

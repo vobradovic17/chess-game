@@ -4,7 +4,6 @@ import { useSelector, useStore } from "react-redux";
 import { getLegalMoves } from "../store";
 import { toFen } from "../utils/fen";
 
-const AI_COLOR = "black";
 // the server that calls OpenAI (vo17-education); override for local testing
 const API_URL = import.meta.env.VITE_CHESS_API_URL || "https://vo17-education.work/chess";
 // a little longer than the server's own OpenAI timeout
@@ -39,11 +38,15 @@ export default function useAiTurn(gameId) {
   const status = useSelector((state) => state.gameControls.status);
   const ply = useSelector((state) => state.gameControls.moves.length);
 
+  // the AI takes the side the player did not pick
+  const playerColor = useSelector((state) => state.appliedSettings.playerColor);
+  const color = playerColor === "white" ? "black" : "white";
+
   // identifies the turn an error belongs to, so it disappears with that turn
   const turnKey = `${gameId}:${ply}`;
   const [failure, setFailure] = useState(null);
   const error = failure?.turnKey === turnKey ? failure.message : null;
-  const isAiTurn = turn === AI_COLOR && status === "playing";
+  const isAiTurn = turn === color && status === "playing";
 
   useEffect(() => {
     // an error waits for the player to press Retry
@@ -54,12 +57,13 @@ export default function useAiTurn(gameId) {
     const timer = setTimeout(async () => {
       try {
         const state = store.getState();
-        const moves = getLegalMoves(state, AI_COLOR);
+        const moves = getLegalMoves(state, color);
         const uci = await requestMove(
           {
             fen: toFen(state),
             history: state.gameControls.moves,
             legalMoves: moves.map((move) => move.uci),
+            opponent: state.appliedSettings.opponent,
           },
           controller.signal,
         );
@@ -68,10 +72,10 @@ export default function useAiTurn(gameId) {
         const move = moves.find((item) => item.uci === uci);
         if (!move) throw new Error(`AI returned an illegal move: ${uci}`);
 
-        const payload = { player: AI_COLOR, square: move.to, promotion: move.promotion };
+        const payload = { player: color, square: move.to, promotion: move.promotion };
         store.dispatch({
           type: "SET_PLAYER_DATA",
-          payload: { player: AI_COLOR, squareSelected: move.from.square, pieceSelected: true },
+          payload: { player: color, squareSelected: move.from.square, pieceSelected: true },
         });
         store.dispatch({ type: "MOVE_PIECE", payload });
         store.dispatch({ type: "CHECK_OWN_CHECK", payload });
@@ -88,9 +92,9 @@ export default function useAiTurn(gameId) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [store, isAiTurn, error, turnKey]);
+  }, [store, color, isAiTurn, error, turnKey]);
 
   const retry = useCallback(() => setFailure(null), []);
 
-  return { thinking: isAiTurn && !error, error, retry };
+  return { color, thinking: isAiTurn && !error, error, retry };
 }

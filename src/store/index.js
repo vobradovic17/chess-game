@@ -2,6 +2,8 @@ import { createStore } from "redux";
 
 import { createChessBoard, columns } from "../utils";
 
+const DEFAULT_SETTINGS = { playerColor: "white", opponent: "gimli" };
+
 // a factory, not a constant: the reducer assigns into `state.players` in place, so a shared
 // object would be polluted by the first move and could not be used to reset the game
 const createInitialState = () => ({
@@ -37,6 +39,10 @@ const createInitialState = () => ({
       enPassant: null,
     },
   },
+  // chosen in the settings panel, kept across reset
+  settings: DEFAULT_SETTINGS,
+  // the settings the current game started with
+  appliedSettings: DEFAULT_SETTINGS,
 });
 
 // is the square at [arrayRow][arrayColumn] attacked by any piece of attackingPlayer?
@@ -161,10 +167,18 @@ const reducer = (state = createInitialState(), action) => {
   // action.payload -> can be used to access payload data passed in from component via actions
 
   if (action.type == "RESET_GAME") {
-    return createInitialState();
+    return {
+      ...createInitialState(),
+      settings: state.settings,
+      appliedSettings: state.settings,
+    };
   }
 
   const newState = { ...state };
+
+  if (action.type == "SET_SETTINGS") {
+    return { ...state, settings: { ...state.settings, ...action.payload } };
+  }
 
   if (action.type == "SELECT_PIECE") {
     let row = action.payload.arrayRow;

@@ -62,3 +62,9 @@ export const createChessBoard = () => {
 
   return board;
 };
+
+export const opponents = [
+  { value: "gimli", label: "Gimli" },
+  { value: "legolas", label: "Legolas" },
+  { value: "gandalf", label: "Gandalf" },
+];

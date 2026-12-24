@@ -1,10 +1,15 @@
 import { useSelector } from "react-redux";
 
+import { opponents } from "../utils";
+
 // `ai` is passed only for the side the AI plays
 export default function PlayerInfo({ color, ai }) {
   const player = useSelector((state) => state.players[color]);
   const turn = useSelector((state) => state.gameControls.turn);
   const status = useSelector((state) => state.gameControls.status);
+  // the opponent the current game started with, not a selection still waiting for a reset
+  const opponent = useSelector((state) => state.appliedSettings.opponent);
+  const opponentName = opponents.find((item) => item.value === opponent).label;
   const isOnTurn = turn === color;
   const isPlaying = status === "playing";
   const isActive = isOnTurn && isPlaying;
@@ -18,7 +23,7 @@ export default function PlayerInfo({ color, ai }) {
       ></span>
       <h2 className="player-info__name">
         {color === "white" ? "White" : "Black"}
-        {ai && " (AI)"}
+        {ai && ` (${opponentName})`}
       </h2>
       {isActive && !ai?.error && (
         <span className="player-info__badge" role="status">

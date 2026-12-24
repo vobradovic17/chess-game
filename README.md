@@ -1,6 +1,6 @@
 # Chess Game
 
-A browser-based chess game for two people sharing one device. Play White and Black in turn on the same board, with legal-move feedback and game status shown as you play.
+A browser-based chess game against an AI opponent. Play as White or Black, with legal-move feedback and game status shown as you play.
 
 ## Features
 
@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite in your browser. The game starts with White to move. Select one of your pieces to see its available destinations, then select a highlighted square to move. Select the same piece again to deselect it, or select another piece of your color to switch selection. If a pawn reaches the opposite end of the board, choose what piece it promotes to.
+Open the local address printed by Vite in your browser. The game starts with White to move; you play White unless you change **Player** in the settings. Select one of your pieces to see its available destinations, then select a highlighted square to move. Select the same piece again to deselect it, or select another piece of your color to switch selection. If a pawn reaches the opposite end of the board, choose what piece it promotes to.
 
 The game runs locally in the browser; reloading the page starts a new game.
 
@@ -75,6 +75,6 @@ Keep changes focused and include any relevant updates to the README.
 
 ## Playing against the AI
 
-You play White; Black's moves come from the OpenAI API through `https://vo17-education.work/chess` (the `vo17-education` project, which holds the API key). No key or setup is needed here.
+You play White or Black, chosen under **Player** in the settings and applied by **Reset game**. When you play Black, the board is turned and the AI moves first. The AI's moves come from the OpenAI API through `https://vo17-education.work/chess` (the `vo17-education` project, which holds the API key). No key or setup is needed here.
 
 To use another server, for example a local one, set `VITE_CHESS_API_URL` in `.env.local`.

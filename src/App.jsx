@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import ChessBoard from './components/ChessBoard.jsx';
 import ConfirmReset from './components/ConfirmReset.jsx';
+import GameSettings from './components/GameSettings.jsx';
 import Notation from './components/Notation.jsx';
 import PlayerInfo from './components/PlayerInfo.jsx';
 import useAiTurn from './hooks/useAiTurn.js';
@@ -13,7 +14,11 @@ export default function App() {
   const [gameId, setGameId] = useState(0);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const dispatch = useDispatch();
+  const settingsChanged = useSelector(({ settings, appliedSettings }) =>
+    Object.keys(settings).some((key) => settings[key] !== appliedSettings[key]),
+  );
   const ai = useAiTurn(gameId);
+  const playerColor = useSelector((state) => state.appliedSettings.playerColor);
 
   // stable identity: ConfirmReset re-runs its effect (and refocuses) when this changes
   const closeConfirm = useCallback(() => setConfirmingReset(false), []);
@@ -44,16 +49,23 @@ export default function App() {
       <div className="game__body" inert={confirmingReset}>
         {/* stays mounted under the settings panel so a pending promotion is kept */}
         <main inert={settingsOpen}>
-          <PlayerInfo color="black" ai={ai} />
+          <PlayerInfo color={ai.color} ai={ai} />
           <ChessBoard key={gameId}></ChessBoard>
-          <PlayerInfo color="white" />
+          <PlayerInfo color={playerColor} />
         </main>
         {settingsOpen && (
           <section className="settings" aria-label="Settings">
             <Notation />
-            <button type="button" className="reset-button" onClick={() => setConfirmingReset(true)}>
-              Reset game
-            </button>
+            <div className="settings__actions">
+              <GameSettings />
+              <button type="button" className="reset-button" onClick={() => setConfirmingReset(true)}>
+                Reset game
+              </button>
+              {/* always mounted, so screen readers announce the text when it appears */}
+              <p className="settings__hint" role="status">
+                {settingsChanged && 'Click "Reset game" to apply'}
+              </p>
+            </div>
           </section>
         )}
       </div>

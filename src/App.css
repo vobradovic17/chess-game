@@ -118,6 +118,137 @@ main {
     background: linear-gradient(45deg, var(--jungle-leaf), var(--jungle-shade));
 }
 
+/* right column: the radio groups, the reset button, then the hint */
+.settings__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+    min-width: 0;
+    /* reaches the panel's bottom edge and scrolls in a short window; the padding keeps
+       shadows and focus outlines unclipped */
+    align-self: stretch;
+    min-height: 0;
+    container-type: inline-size;
+    overflow-y: auto;
+    margin: -6px -6px calc(-2 * var(--space));
+    padding: 6px;
+}
+
+.settings__hint {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--cream);
+}
+
+.settings__field {
+    flex: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.settings__field legend {
+    margin-bottom: 4px;
+    padding: 0;
+    color: var(--cream);
+}
+
+/* the card is inside the fieldset so the legend stays above it, not on its border */
+.settings__options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    border: 3px solid var(--wood-dark);
+    border-radius: 16px;
+    color: var(--ink);
+    background: var(--cream);
+    box-shadow: 0 4px 0 var(--wood-dark);
+}
+
+.settings__option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.settings__option:has(input:checked) {
+    background: var(--banana);
+    box-shadow: inset 0 0 0 3px var(--mango);
+}
+
+.settings__option input {
+    flex: none;
+    margin: 0;
+    /* keeps the unchecked circle light in dark mode */
+    color-scheme: light;
+    accent-color: var(--wood);
+    cursor: pointer;
+}
+
+.settings__option input:focus-visible {
+    outline: 3px solid var(--wood-dark);
+    outline-offset: 2px;
+}
+
+/* narrow column (phones, short windows): smaller text so the longest name fits */
+@container (max-width: 120px) {
+    .settings__options {
+        padding-inline: 1px;
+    }
+
+    .settings__option {
+        gap: 2px;
+        padding-inline: 2px;
+        font-size: 12px;
+    }
+}
+
+/* smallest phones: the column also takes the panel's right padding (notation keeps its width) */
+@media (max-width: 360px) {
+    .settings__actions {
+        margin-right: calc(4px - 2 * var(--space));
+    }
+
+    .settings__field legend,
+    .settings__actions .reset-button {
+        font-size: 13px;
+    }
+
+    .settings__actions .reset-button {
+        padding-inline: 4px;
+    }
+}
+
+/* smallest phones and short windows: less air, so the hint still fits without scrolling */
+@media (max-width: 360px), (max-height: 650px) {
+    .settings__actions {
+        gap: 6px;
+    }
+
+    .settings__actions .reset-button {
+        padding-block: 5px;
+    }
+
+    .settings__option {
+        padding-block: 1px;
+    }
+
+    .settings__hint {
+        font-size: 12px;
+    }
+}
+
 .reset-button {
     width: 100%;
     padding: 10px 12px;

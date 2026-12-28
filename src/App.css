@@ -135,12 +135,21 @@ main {
 }
 
 .settings__hint {
+    display: grid;
     margin: 0;
     font-size: 14px;
     font-weight: 800;
     line-height: 1.3;
     text-align: center;
     color: var(--cream);
+}
+
+.settings__hint span {
+    grid-area: 1 / 1;
+}
+
+.settings__hint-placeholder {
+    visibility: hidden;
 }
 
 .settings__field {
@@ -214,26 +223,34 @@ main {
     }
 }
 
-/* smallest phones: the column also takes the panel's right padding (notation keeps its width) */
-@media (max-width: 360px) {
+/* on phones, notation and controls each use the full width of the game */
+@media (max-width: 600px) {
+    .settings {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
     .settings__actions {
-        margin-right: calc(4px - 2 * var(--space));
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        align-self: auto;
+        overflow: visible;
+        margin-bottom: -6px;
     }
 
-    .settings__field legend,
-    .settings__actions .reset-button {
-        font-size: 13px;
-    }
-
-    .settings__actions .reset-button {
-        padding-inline: 4px;
+    .settings__actions .reset-button,
+    .settings__hint {
+        grid-column: 1 / -1;
     }
 }
 
-/* smallest phones and short windows: less air, so the hint still fits without scrolling */
-@media (max-width: 360px), (max-height: 650px) {
+/* short screens keep room for notation while allowing the controls to scroll */
+@media (max-height: 650px) {
     .settings__actions {
         gap: 6px;
+        max-height: 55svh;
+        overflow-y: auto;
     }
 
     .settings__actions .reset-button {
@@ -748,4 +765,35 @@ main {
 
 .chess-board__square.back-green.chess-board__square--occupied::after {
     content: none;
+}
+
+@media (max-width: 600px) {
+    .game {
+        --label-size: clamp(14px, 4vw, 18px);
+        --board-size: min(calc(92vw - 2 * var(--label-size) - 2 * var(--space) - 8px), calc(100svh - 330px), 720px);
+        --compact-font: clamp(12px, 2.8vw, 14px);
+        font-size: var(--compact-font);
+    }
+
+    .app-header h1 { font-size: clamp(20px, 5vw, 25px); }
+
+    .settings__field,
+    .settings__option,
+    .reset-button,
+    .notation th,
+    .notation td,
+    .confirm__button {
+        font-size: var(--compact-font);
+    }
+
+    .settings__hint,
+    .player-info__error {
+        font-size: clamp(11px, 2.4vw, 12px);
+    }
+
+    .player-info__name { font-size: clamp(16px, 4vw, 18px); }
+    .player-info__badge,
+    .board-frame { font-size: clamp(11px, 2.6vw, 13px); }
+    .player-info__taken { display: none; }
+    .confirm__title { font-size: clamp(20px, 4.5vw, 23px); }
 }

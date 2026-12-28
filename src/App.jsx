@@ -63,7 +63,8 @@ export default function App() {
               </button>
               {/* always mounted, so screen readers announce the text when it appears */}
               <p className="settings__hint" role="status">
-                {settingsChanged && 'Click "Reset game" to apply'}
+                <span className="settings__hint-placeholder" aria-hidden="true">Click "Reset game" to apply</span>
+                <span>{settingsChanged && `Click "Reset game" to apply`}</span>
               </p>
             </div>
           </section>

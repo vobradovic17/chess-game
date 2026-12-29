@@ -8,11 +8,11 @@ A browser-based chess game against an AI opponent. Play as White or Black, with 
 - Highlights available moves when you select a piece.
 - Handles captures, check, and moves that would leave your own king in check.
 - Supports castling, en passant, and pawn promotion (choose a queen, rook, bishop, or knight).
-- Detects checkmate and stalemate, and displays the winner or draw.
+- Detects checkmate, stalemate and insufficient material, and displays the winner or draw.
 - Shows captured pieces and whose turn it is.
 - Responsive board styling with light and dark color-scheme support.
 
-This is a focused chess game rather than a full tournament platform: it has no online play, clocks, saved games, or draw rules beyond stalemate.
+This is a focused chess game rather than a full tournament platform: it has no online play, clocks, saved games, or draw rules beyond stalemate and insufficient material.
 
 ## Getting started
 

@@ -14,7 +14,7 @@ const createInitialState = () => ({
     lastMove: null,
     // mover's piecesTaken before the last move, restored if the move is illegal
     piecesStorage: null,
-    // "playing" | "checkmate" | "stalemate"
+    // "playing" | "checkmate" | "stalemate" | "insufficient-material"
     status: "playing",
     // accepted moves in long algebraic notation, one string per half-move, white first
     moves: [],
@@ -108,6 +108,25 @@ const isSquareAttacked = (board, arrayRow, arrayColumn, attackingPlayer) => {
     }
     return false;
   });
+};
+
+// can neither side ever mate? Besides the kings: nothing, a single knight,
+// or only bishops that all stand on the same square colour
+const hasInsufficientMaterial = (board) => {
+  const others = board
+    .flat()
+    .filter((square) => square.isOccupied && square.piece.piece !== "king");
+
+  if (others.length === 1 && others[0].piece.piece === "knight") return true;
+
+  const squareColor = (square) =>
+    (square.row + columns.indexOf(square.column)) % 2;
+  // `every` is true for an empty list, which covers two bare kings
+  return others.every(
+    (square) =>
+      square.piece.piece === "bishop" &&
+      squareColor(square) === squareColor(others[0]),
+  );
 };
 
 // yields every legal move of `player` in `state`.
@@ -1159,6 +1178,8 @@ const reducer = (state = createInitialState(), action) => {
       newState.gameControls.status = newState.players[nextPlayer].underCheck
         ? "checkmate"
         : "stalemate";
+    } else if (hasInsufficientMaterial(newState.chessBoard)) {
+      newState.gameControls.status = "insufficient-material";
     }
 
     // record the accepted move, with check / checkmate suffix; the array is replaced, not pushed to

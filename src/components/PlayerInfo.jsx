@@ -45,7 +45,10 @@ export default function PlayerInfo({ color, ai }) {
       )}
       {isWinner && <span className="player-info__badge">Winner</span>}
       {status === "stalemate" && (
-        <span className="player-info__badge">Stalemate — draw</span>
+        <span className="player-info__badge">Stalemate</span>
+      )}
+      {status === "insufficient-material" && (
+        <span className="player-info__badge">Draw</span>
       )}
       <div className="player-info__taken">
         {player.piecesTaken.map((taken, index) => (
